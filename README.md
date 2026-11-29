@@ -76,9 +76,10 @@ permite *Required reviewers* nos Environments.
    token de API. Copie na hora: ele só aparece uma vez.
 3. Valores usados pelo Terraform:
    - plano gratuito: `free-1-1gb`;
-   - nuvem: uma região que aceita o plano gratuito, por exemplo
-     `aws-us-east-1` (lista em
-     `https://api.aiven.io/v1/service_types`, plano `free-1-1gb`).
+   - nuvem: uma região que aceita o plano gratuito. Hoje a Aiven só cria
+     serviços gratuitos na **DigitalOcean** ou na **UpCloud**; aqui foi usada
+     `do-nyc` (DigitalOcean, Nova York), perto do Render em Virginia. Com uma
+     região da AWS o `apply` falha com `403 ServiceCreate`.
    Não crie o serviço pelo console: quem cria é o Terraform.
 
 ### 3. State remoto no GitLab
@@ -106,7 +107,7 @@ Em **Settings → Secrets and variables → Actions**:
 | Variable (não sensível) | Valor |
 |---|---|
 | `PG_PLAN` | `free-1-1gb` |
-| `CLOUD_NAME` | `aws-us-east-1` |
+| `CLOUD_NAME` | `do-nyc` |
 | `SERVICE_NAME` | `equipe-<número>-pg` |
 
 ### 5. Environment com aprovação
@@ -165,7 +166,7 @@ inexistentes (404) e o `/healthz` com e sem banco (200 e 503).
 |---|---|---|
 | `terraform init` falha no backend | Secret `TF_STATE_*` vazio ou token sem escopo `api` | Conferir endereço, usuário e token do GitLab |
 | Erro de validação em `pg_plan` | Plano diferente de `free-*` | Usar `free-1-1gb` |
-| Erro de plano ou região inválidos | Região sem o plano gratuito | Usar uma região da lista do plano `free-1-1gb` |
+| `403 ServiceCreate: Creating free services to aws-... is not possible` | Plano gratuito só existe na DigitalOcean ou na UpCloud | Trocar `CLOUD_NAME` para `do-nyc` (ou outra `do-*`/`upcloud-*`) e rodar o Apply de novo |
 | "Already exists" no `apply` | State não foi guardado | Revisar o passo 3 |
 | O job de apply nunca começa | Aguardando aprovação | Abrir a execução e clicar em **Review deployments** |
 | O app responde 503 no `/healthz` | Banco desligado ou URI errada | Religar o serviço na Aiven; conferir a URI com `microcredito` e `sslmode=require` |
