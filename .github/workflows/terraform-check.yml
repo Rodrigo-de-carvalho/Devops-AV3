@@ -1,0 +1,30 @@
+name: Terraform - Check (todo push)
+
+# Roda em todo push, em qualquer branch: confere a formatação (fmt -check) e
+# valida a sintaxe (validate). Não usa segredos nem acessa o state remoto.
+on:
+  push:
+    branches: ["**"]
+
+jobs:
+  check:
+    name: fmt e validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init (sem backend)
+        run: terraform init -backend=false -input=false
+
+      - name: Terraform validate
+        run: terraform validate

@@ -1,10 +1,8 @@
 name: Terraform - Plan (pull request)
 
-# Roda em todo pull request que mexe em terraform/. Nunca altera a infraestrutura.
+# Roda em todo pull request. Nunca altera a infraestrutura.
 on:
   pull_request:
-    paths:
-      - "terraform/**"
 
 env:
   TF_VAR_aiven_api_token: ${{ secrets.AIVEN_API_TOKEN }}

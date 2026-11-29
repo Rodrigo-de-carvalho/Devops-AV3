@@ -17,17 +17,27 @@ variable "cloud_name" {
 variable "pg_plan" {
   description = "Nome do plano GRATUITO do PostgreSQL, como aparece no console da Aiven. Vem da variável PG_PLAN."
   type        = string
+
+  validation {
+    condition     = startswith(var.pg_plan, "free-")
+    error_message = "Use somente o plano gratuito da Aiven (por exemplo free-1-1gb)."
+  }
 }
 
 variable "service_name" {
   description = "Nome do serviço PostgreSQL. Use o padrão equipe-<número>-pg. Vem da variável SERVICE_NAME."
   type        = string
+
+  validation {
+    condition     = can(regex("^equipe-[0-9]+-pg$", var.service_name))
+    error_message = "Use o padrão equipe-<número>-pg, por exemplo equipe-05-pg."
+  }
 }
 
 variable "database_name" {
-  description = "Nome do database da aplicação"
+  description = "Nome do database da aplicação (tema: pedidos de microcrédito)"
   type        = string
-  default     = "appdb"
+  default     = "microcredito"
 }
 
 variable "db_username" {
