@@ -15,3 +15,15 @@ output "app_db_uri" {
   value       = "postgres://${aiven_pg.db.service_username}:${aiven_pg.db.service_password}@${aiven_pg.db.service_host}:${aiven_pg.db.service_port}/${aiven_pg_database.app.database_name}?sslmode=require"
   sensitive   = true
 }
+
+# Identificação do que foi criado (não sensível): ajuda a conferir o console da
+# Aiven e a montar a AIVEN_DB_URL do Render com o database certo.
+output "service_name" {
+  description = "Nome do serviço PostgreSQL criado na Aiven"
+  value       = aiven_pg.db.service_name
+}
+
+output "database_name" {
+  description = "Database da aplicação dentro do serviço"
+  value       = aiven_pg_database.app.database_name
+}
