@@ -1,15 +1,14 @@
 """
-Microcrédito Fácil — CRUD do Projeto 0 (DevOps, AV3).
+Biblioteca Comunitária — CRUD do Projeto 0 (DevOps, AV3).
 
-Cadastro de pedidos de microcrédito de pequenos empreendedores, guardados no
-PostgreSQL gerenciado da Aiven. Campos do tema: solicitante, atividade do
-negócio, valor pedido (número), data do pedido (data) e situação (status).
+Cadastro do acervo de uma biblioteca comunitária, guardado no PostgreSQL
+gerenciado da Aiven. Campos do tema: título, autor, ano de publicação
+(número), quantidade de exemplares (número) e situação do livro.
 Mantém as quatro operações de CRUD e o /healthz do modelo.
 """
 
 import logging
 from datetime import date
-from decimal import Decimal, InvalidOperation
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 
@@ -18,7 +17,8 @@ import db
 app = Flask(__name__)
 app.logger.setLevel(logging.INFO)
 
-VALOR_MAXIMO = Decimal("100000")
+ANO_MINIMO = 1450  # prensa de Gutenberg
+EXEMPLARES_MAXIMO = 999
 
 
 @app.before_request
@@ -28,49 +28,38 @@ def preparar_banco():
         db.ensure_schema()
 
 
-@app.template_filter("moeda")
-def moeda(valor):
-    """Formata 1234.5 como R$ 1.234,50."""
-    texto = f"{Decimal(valor):,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
-    return f"R$ {texto}"
-
-
-@app.template_filter("data_br")
-def data_br(valor):
-    return valor.strftime("%d/%m/%Y")
+def ler_inteiro(nome, mensagem):
+    try:
+        return int(request.form.get(nome, "").strip())
+    except ValueError:
+        abort(400, mensagem)
 
 
 def ler_formulario():
     """Valida os campos enviados pelo formulário. Responde 400 se algo estiver errado."""
-    solicitante = request.form.get("solicitante", "").strip()
-    atividade = request.form.get("atividade", "").strip()
-    valor_texto = request.form.get("valor", "").strip().replace(",", ".")
-    data_texto = request.form.get("data_pedido", "").strip()
-    status = request.form.get("status", "em_analise").strip()
+    titulo = request.form.get("titulo", "").strip()
+    autor = request.form.get("autor", "").strip()
+    ano = ler_inteiro("ano_publicacao", "Ano de publicação inválido.")
+    exemplares = ler_inteiro("exemplares", "Quantidade de exemplares inválida.")
+    situacao = request.form.get("situacao", "disponivel").strip()
 
-    if not solicitante:
-        abort(400, "O nome do solicitante é obrigatório.")
-    if not atividade:
-        abort(400, "A atividade do negócio é obrigatória.")
-    try:
-        valor = Decimal(valor_texto)
-    except InvalidOperation:
-        abort(400, "Valor inválido.")
-    if not valor.is_finite() or valor <= 0 or valor > VALOR_MAXIMO:
-        abort(400, "O valor deve ser maior que zero e no máximo R$ 100.000,00.")
-    try:
-        data_pedido = date.fromisoformat(data_texto)
-    except ValueError:
-        abort(400, "Data do pedido inválida.")
-    if status not in db.STATUS:
+    if not titulo:
+        abort(400, "O título é obrigatório.")
+    if not autor:
+        abort(400, "O autor é obrigatório.")
+    if not ANO_MINIMO <= ano <= date.today().year:
+        abort(400, f"O ano deve estar entre {ANO_MINIMO} e o ano atual.")
+    if not 1 <= exemplares <= EXEMPLARES_MAXIMO:
+        abort(400, f"A quantidade de exemplares deve ficar entre 1 e {EXEMPLARES_MAXIMO}.")
+    if situacao not in db.SITUACOES:
         abort(400, "Situação inválida.")
 
     return {
-        "solicitante": solicitante[:120],
-        "atividade": atividade[:120],
-        "valor": valor.quantize(Decimal("0.01")),
-        "data_pedido": data_pedido,
-        "status": status,
+        "titulo": titulo[:150],
+        "autor": autor[:120],
+        "ano_publicacao": ano,
+        "exemplares": exemplares,
+        "situacao": situacao,
     }
 
 
@@ -78,54 +67,56 @@ def ler_formulario():
 def index():
     return render_template(
         "index.html",
-        solicitacoes=db.listar(),
-        status=db.STATUS,
-        hoje=date.today().isoformat(),
+        livros=db.listar(),
+        situacoes=db.SITUACOES,
+        ano_atual=date.today().year,
     )
 
 
-@app.route("/solicitacoes", methods=["POST"])
+@app.route("/livros", methods=["POST"])
 def criar():
     db.criar(ler_formulario())
     return redirect(url_for("index"))
 
 
-@app.route("/solicitacoes/<int:solicitacao_id>/editar")
-def editar(solicitacao_id):
-    solicitacao = db.buscar(solicitacao_id)
-    if solicitacao is None:
+@app.route("/livros/<int:livro_id>/editar")
+def editar(livro_id):
+    livro = db.buscar(livro_id)
+    if livro is None:
         abort(404)
-    return render_template("editar.html", s=solicitacao, status=db.STATUS)
+    return render_template(
+        "editar.html", livro=livro, situacoes=db.SITUACOES, ano_atual=date.today().year
+    )
 
 
-@app.route("/solicitacoes/<int:solicitacao_id>", methods=["POST"])
-def atualizar(solicitacao_id):
-    if not db.atualizar(solicitacao_id, ler_formulario()):
-        abort(404)
-    return redirect(url_for("index"))
-
-
-@app.route("/solicitacoes/<int:solicitacao_id>/excluir", methods=["POST"])
-def excluir(solicitacao_id):
-    if not db.excluir(solicitacao_id):
+@app.route("/livros/<int:livro_id>", methods=["POST"])
+def atualizar(livro_id):
+    if not db.atualizar(livro_id, ler_formulario()):
         abort(404)
     return redirect(url_for("index"))
 
 
-@app.route("/api/solicitacoes")
-def api_solicitacoes():
+@app.route("/livros/<int:livro_id>/excluir", methods=["POST"])
+def excluir(livro_id):
+    if not db.excluir(livro_id):
+        abort(404)
+    return redirect(url_for("index"))
+
+
+@app.route("/api/livros")
+def api_livros():
     return jsonify(
         [
             {
-                "id": s["id"],
-                "solicitante": s["solicitante"],
-                "atividade": s["atividade"],
-                "valor": str(s["valor"]),
-                "data_pedido": s["data_pedido"].isoformat(),
-                "status": s["status"],
-                "criado_em": s["criado_em"].isoformat(),
+                "id": livro["id"],
+                "titulo": livro["titulo"],
+                "autor": livro["autor"],
+                "ano_publicacao": livro["ano_publicacao"],
+                "exemplares": livro["exemplares"],
+                "situacao": livro["situacao"],
+                "criado_em": livro["criado_em"].isoformat(),
             }
-            for s in db.listar()
+            for livro in db.listar()
         ]
     )
 

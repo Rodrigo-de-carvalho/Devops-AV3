@@ -1,7 +1,7 @@
 """Testes de integração: precisam de um PostgreSQL acessível em AIVEN_DB_URL.
 No GitHub Actions, o workflow sobe um PostgreSQL de teste automaticamente.
 
-Cobrem os 5 campos do tema (solicitante, atividade, valor, data do pedido e
+Cobrem os 5 campos do tema (título, autor, ano de publicação, exemplares e
 situação) no banco, no formulário, na listagem e na API, além do /healthz."""
 
 import os
@@ -15,12 +15,12 @@ pytestmark = pytest.mark.skipif(
     not os.environ.get("AIVEN_DB_URL"), reason="AIVEN_DB_URL não definida"
 )
 
-PEDIDO = {
-    "solicitante": "Maria das Graças",
-    "atividade": "Venda de acarajé",
-    "valor": "1500,50",
-    "data_pedido": "2026-11-20",
-    "status": "em_analise",
+LIVRO = {
+    "titulo": "Capitães da Areia",
+    "autor": "Jorge Amado",
+    "ano_publicacao": "1937",
+    "exemplares": "3",
+    "situacao": "disponivel",
 }
 
 
@@ -32,7 +32,7 @@ def client():
     db.ensure_schema()
     with db.get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("TRUNCATE solicitacoes RESTART IDENTITY;")
+            cur.execute("TRUNCATE livros RESTART IDENTITY;")
     app_module.app.config["TESTING"] = True
     return app_module.app.test_client()
 
@@ -45,64 +45,64 @@ def test_healthz_ok(client):
 
 def test_crud_completo(client):
     # criar
-    resp = client.post("/solicitacoes", data=PEDIDO)
+    resp = client.post("/livros", data=LIVRO)
     assert resp.status_code == 302
 
     # listar (API e página)
-    dados = client.get("/api/solicitacoes").get_json()
+    dados = client.get("/api/livros").get_json()
     assert len(dados) == 1
-    pedido = dados[0]
-    assert pedido["solicitante"] == "Maria das Graças"
-    assert pedido["atividade"] == "Venda de acarajé"
-    assert pedido["valor"] == "1500.50"
-    assert pedido["data_pedido"] == "2026-11-20"
-    assert pedido["status"] == "em_analise"
+    livro = dados[0]
+    assert livro["titulo"] == "Capitães da Areia"
+    assert livro["autor"] == "Jorge Amado"
+    assert livro["ano_publicacao"] == 1937
+    assert livro["exemplares"] == 3
+    assert livro["situacao"] == "disponivel"
     pagina = client.get("/").get_data(as_text=True)
-    assert "Maria das Graças" in pagina
-    assert "R$ 1.500,50" in pagina
-    assert "20/11/2026" in pagina
-    assert "Em análise" in pagina
-    item_id = pedido["id"]
-    assert client.get(f"/solicitacoes/{item_id}/editar").status_code == 200
+    assert "Capitães da Areia" in pagina
+    assert "Jorge Amado · 1937" in pagina
+    assert "3 exemplar(es)" in pagina
+    assert "Disponível" in pagina
+    livro_id = livro["id"]
+    assert client.get(f"/livros/{livro_id}/editar").status_code == 200
 
     # editar
-    alterado = {**PEDIDO, "valor": "2000", "status": "aprovado", "data_pedido": "2026-11-25"}
-    resp = client.post(f"/solicitacoes/{item_id}", data=alterado)
+    alterado = {**LIVRO, "exemplares": "5", "situacao": "emprestado"}
+    resp = client.post(f"/livros/{livro_id}", data=alterado)
     assert resp.status_code == 302
-    pedido = client.get("/api/solicitacoes").get_json()[0]
-    assert pedido["valor"] == "2000.00"
-    assert pedido["status"] == "aprovado"
-    assert pedido["data_pedido"] == "2026-11-25"
+    livro = client.get("/api/livros").get_json()[0]
+    assert livro["exemplares"] == 5
+    assert livro["situacao"] == "emprestado"
 
     # excluir
-    resp = client.post(f"/solicitacoes/{item_id}/excluir")
+    resp = client.post(f"/livros/{livro_id}/excluir")
     assert resp.status_code == 302
-    assert client.get("/api/solicitacoes").get_json() == []
+    assert client.get("/api/livros").get_json() == []
 
 
 @pytest.mark.parametrize(
     "campo, valor",
     [
-        ("solicitante", "   "),
-        ("atividade", ""),
-        ("valor", "abc"),
-        ("valor", "0"),
-        ("valor", "-10"),
-        ("valor", "200000"),
-        ("data_pedido", "31/02/2026"),
-        ("status", "inventado"),
+        ("titulo", "   "),
+        ("autor", ""),
+        ("ano_publicacao", "abc"),
+        ("ano_publicacao", "1200"),
+        ("ano_publicacao", "3000"),
+        ("exemplares", "0"),
+        ("exemplares", "1000"),
+        ("exemplares", "2.5"),
+        ("situacao", "perdido"),
     ],
 )
 def test_validacao_dos_campos(client, campo, valor):
-    resp = client.post("/solicitacoes", data={**PEDIDO, campo: valor})
+    resp = client.post("/livros", data={**LIVRO, campo: valor})
     assert resp.status_code == 400
-    assert client.get("/api/solicitacoes").get_json() == []
+    assert client.get("/api/livros").get_json() == []
 
 
-def test_pedido_inexistente(client):
-    assert client.get("/solicitacoes/9999/editar").status_code == 404
-    assert client.post("/solicitacoes/9999", data=PEDIDO).status_code == 404
-    assert client.post("/solicitacoes/9999/excluir").status_code == 404
+def test_livro_inexistente(client):
+    assert client.get("/livros/9999/editar").status_code == 404
+    assert client.post("/livros/9999", data=LIVRO).status_code == 404
+    assert client.post("/livros/9999/excluir").status_code == 404
 
 
 def test_healthz_sem_banco(client, monkeypatch):

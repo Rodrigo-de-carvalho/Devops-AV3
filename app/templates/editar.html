@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Editar pedido #{{ s.id }} — Microcrédito Fácil</title>
+  <title>Editar livro #{{ livro.id }} — Biblioteca Comunitária</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main>
-    <h1>Editar pedido #{{ s.id }}</h1>
-    <form method="post" action="{{ url_for('atualizar', solicitacao_id=s.id) }}" class="card">
-      <label>Solicitante <input name="solicitante" required maxlength="120" value="{{ s.solicitante }}"></label>
-      <label>Atividade do negócio <input name="atividade" required maxlength="120" value="{{ s.atividade }}"></label>
+    <h1>Editar livro #{{ livro.id }}</h1>
+    <form method="post" action="{{ url_for('atualizar', livro_id=livro.id) }}" class="card">
+      <label>Título <input name="titulo" required maxlength="150" value="{{ livro.titulo }}"></label>
+      <label>Autor <input name="autor" required maxlength="120" value="{{ livro.autor }}"></label>
       <div class="linha">
-        <label>Valor pedido (R$) <input name="valor" type="number" required min="0.01" max="100000" step="0.01" value="{{ s.valor }}"></label>
-        <label>Data do pedido <input name="data_pedido" type="date" required value="{{ s.data_pedido.isoformat() }}"></label>
+        <label>Ano de publicação <input name="ano_publicacao" type="number" required min="1450" max="{{ ano_atual }}" step="1" value="{{ livro.ano_publicacao }}"></label>
+        <label>Exemplares <input name="exemplares" type="number" required min="1" max="999" step="1" value="{{ livro.exemplares }}"></label>
         <label>Situação
-          <select name="status">
-            {% for chave, nome in status.items() %}
-            <option value="{{ chave }}" {% if chave == s.status %}selected{% endif %}>{{ nome }}</option>
+          <select name="situacao">
+            {% for chave, nome in situacoes.items() %}
+            <option value="{{ chave }}" {% if chave == livro.situacao %}selected{% endif %}>{{ nome }}</option>
             {% endfor %}
           </select>
         </label>

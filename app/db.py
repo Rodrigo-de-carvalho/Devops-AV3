@@ -1,7 +1,7 @@
 """Acesso ao PostgreSQL da Aiven. Toda a lógica de SQL fica aqui.
 
-Tema: pedidos de microcrédito para pequenos empreendedores.
-Entidade principal: solicitacao (tabela "solicitacoes").
+Tema: acervo de uma biblioteca comunitária.
+Entidade principal: livro (tabela "livros").
 """
 
 import os
@@ -9,15 +9,15 @@ import os
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
-# Situações possíveis de um pedido (valor gravado no banco -> texto mostrado na tela)
-STATUS = {
-    "em_analise": "Em análise",
-    "aprovado": "Aprovado",
-    "negado": "Negado",
-    "quitado": "Quitado",
+# Situações possíveis de um livro (valor gravado no banco -> texto mostrado na tela)
+SITUACOES = {
+    "disponivel": "Disponível",
+    "emprestado": "Emprestado",
+    "reservado": "Reservado",
+    "manutencao": "Em manutenção",
 }
 
-COLUNAS = "id, solicitante, atividade, valor, data_pedido, status, criado_em"
+COLUNAS = "id, titulo, autor, ano_publicacao, exemplares, situacao, criado_em"
 
 _schema_ready = False
 
@@ -39,15 +39,16 @@ def ensure_schema():
         with conn.cursor() as cur:
             cur.execute(
                 """
-                CREATE TABLE IF NOT EXISTS solicitacoes (
-                    id           SERIAL PRIMARY KEY,
-                    solicitante  TEXT NOT NULL,
-                    atividade    TEXT NOT NULL,
-                    valor        NUMERIC(10, 2) NOT NULL CHECK (valor > 0),
-                    data_pedido  DATE NOT NULL,
-                    status       TEXT NOT NULL DEFAULT 'em_analise'
-                                 CHECK (status IN ('em_analise', 'aprovado', 'negado', 'quitado')),
-                    criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
+                CREATE TABLE IF NOT EXISTS livros (
+                    id              SERIAL PRIMARY KEY,
+                    titulo          TEXT NOT NULL,
+                    autor           TEXT NOT NULL,
+                    ano_publicacao  INTEGER NOT NULL CHECK (ano_publicacao BETWEEN 1450 AND 2100),
+                    exemplares      INTEGER NOT NULL CHECK (exemplares BETWEEN 1 AND 999),
+                    situacao        TEXT NOT NULL DEFAULT 'disponivel'
+                                    CHECK (situacao IN ('disponivel', 'emprestado',
+                                                        'reservado', 'manutencao')),
+                    criado_em       TIMESTAMPTZ NOT NULL DEFAULT now()
                 );
                 """
             )
@@ -57,14 +58,14 @@ def ensure_schema():
 def listar():
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute(f"SELECT {COLUNAS} FROM solicitacoes ORDER BY data_pedido DESC, id DESC;")
+            cur.execute(f"SELECT {COLUNAS} FROM livros ORDER BY titulo, id;")
             return cur.fetchall()
 
 
-def buscar(solicitacao_id):
+def buscar(livro_id):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute(f"SELECT {COLUNAS} FROM solicitacoes WHERE id = %s;", (solicitacao_id,))
+            cur.execute(f"SELECT {COLUNAS} FROM livros WHERE id = %s;", (livro_id,))
             return cur.fetchone()
 
 
@@ -73,8 +74,8 @@ def criar(dados):
         with conn.cursor() as cur:
             cur.execute(
                 """
-                INSERT INTO solicitacoes (solicitante, atividade, valor, data_pedido, status)
-                VALUES (%(solicitante)s, %(atividade)s, %(valor)s, %(data_pedido)s, %(status)s)
+                INSERT INTO livros (titulo, autor, ano_publicacao, exemplares, situacao)
+                VALUES (%(titulo)s, %(autor)s, %(ano_publicacao)s, %(exemplares)s, %(situacao)s)
                 RETURNING id;
                 """,
                 dados,
@@ -82,28 +83,28 @@ def criar(dados):
             return cur.fetchone()["id"]
 
 
-def atualizar(solicitacao_id, dados):
+def atualizar(livro_id, dados):
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                UPDATE solicitacoes
-                   SET solicitante = %(solicitante)s,
-                       atividade = %(atividade)s,
-                       valor = %(valor)s,
-                       data_pedido = %(data_pedido)s,
-                       status = %(status)s
+                UPDATE livros
+                   SET titulo = %(titulo)s,
+                       autor = %(autor)s,
+                       ano_publicacao = %(ano_publicacao)s,
+                       exemplares = %(exemplares)s,
+                       situacao = %(situacao)s
                  WHERE id = %(id)s;
                 """,
-                {**dados, "id": solicitacao_id},
+                {**dados, "id": livro_id},
             )
             return cur.rowcount > 0
 
 
-def excluir(solicitacao_id):
+def excluir(livro_id):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM solicitacoes WHERE id = %s;", (solicitacao_id,))
+            cur.execute("DELETE FROM livros WHERE id = %s;", (livro_id,))
             return cur.rowcount > 0
 
 

@@ -24,8 +24,8 @@ h2 { margin: 0; font-size: 1.05rem; }
 .resumo { color: var(--suave); }
 .valor { font-weight: 700; font-size: 1.05rem; }
 .selo { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #e3e8ee; }
-.selo.aprovado { background: #dcf3e3; color: #1d6b35; }
-.selo.negado { background: #fbe1df; color: #8c1d17; }
-.selo.quitado { background: #dfe9f7; color: #0b4a8a; }
-.selo.em_analise { background: #fff1cc; color: #7a5600; }
+.selo.disponivel { background: #dcf3e3; color: #1d6b35; }
+.selo.emprestado { background: #fff1cc; color: #7a5600; }
+.selo.reservado { background: #dfe9f7; color: #0b4a8a; }
+.selo.manutencao { background: #fbe1df; color: #8c1d17; }
 .rodape { margin-top: 28px; color: var(--suave); font-size: .85rem; text-align: center; }

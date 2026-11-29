@@ -3,49 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Microcrédito Fácil — pedidos de microcrédito</title>
+  <title>Biblioteca Comunitária — acervo</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main>
-    <h1>Microcrédito Fácil</h1>
-    <p class="sub">Cadastro de pedidos de microcrédito de pequenos empreendedores.
+    <h1>Biblioteca Comunitária</h1>
+    <p class="sub">Cadastro do acervo de livros da biblioteca do bairro.
       Dados guardados no PostgreSQL gerenciado da Aiven.</p>
 
     <form method="post" action="{{ url_for('criar') }}" class="card">
-      <h2>Novo pedido</h2>
-      <label>Solicitante <input name="solicitante" required maxlength="120" placeholder="Nome de quem pede o crédito"></label>
-      <label>Atividade do negócio <input name="atividade" required maxlength="120" placeholder="Ex.: venda de acarajé"></label>
+      <h2>Novo livro</h2>
+      <label>Título <input name="titulo" required maxlength="150" placeholder="Ex.: Capitães da Areia"></label>
+      <label>Autor <input name="autor" required maxlength="120" placeholder="Ex.: Jorge Amado"></label>
       <div class="linha">
-        <label>Valor pedido (R$) <input name="valor" type="number" required min="0.01" max="100000" step="0.01" placeholder="1500,00"></label>
-        <label>Data do pedido <input name="data_pedido" type="date" required value="{{ hoje }}"></label>
+        <label>Ano de publicação <input name="ano_publicacao" type="number" required min="1450" max="{{ ano_atual }}" step="1" placeholder="1937"></label>
+        <label>Exemplares <input name="exemplares" type="number" required min="1" max="999" step="1" value="1"></label>
         <label>Situação
-          <select name="status">
-            {% for chave, nome in status.items() %}
+          <select name="situacao">
+            {% for chave, nome in situacoes.items() %}
             <option value="{{ chave }}">{{ nome }}</option>
             {% endfor %}
           </select>
         </label>
       </div>
-      <button type="submit">Cadastrar pedido</button>
+      <button type="submit">Cadastrar livro</button>
     </form>
 
-    {% if solicitacoes %}
-    <p class="resumo">{{ solicitacoes|length }} pedido(s) · total pedido:
-      <strong>{{ solicitacoes|sum(attribute='valor')|moeda }}</strong></p>
+    {% if livros %}
+    <p class="resumo">{{ livros|length }} título(s) · {{ livros|sum(attribute='exemplares') }} exemplar(es) no acervo</p>
     <ul class="lista">
-      {% for s in solicitacoes %}
+      {% for livro in livros %}
       <li class="card">
         <div>
-          <strong>{{ s.solicitante }}</strong>
-          <span class="selo {{ s.status }}">{{ status[s.status] }}</span>
-          <p>{{ s.atividade }}</p>
-          <p class="valor">{{ s.valor|moeda }}</p>
-          <small>#{{ s.id }} · pedido em {{ s.data_pedido|data_br }}</small>
+          <strong>{{ livro.titulo }}</strong>
+          <span class="selo {{ livro.situacao }}">{{ situacoes[livro.situacao] }}</span>
+          <p>{{ livro.autor }} · {{ livro.ano_publicacao }}</p>
+          <p class="valor">{{ livro.exemplares }} exemplar(es)</p>
+          <small>#{{ livro.id }}</small>
         </div>
         <div class="acoes">
-          <a href="{{ url_for('editar', solicitacao_id=s.id) }}">Editar</a>
-          <form method="post" action="{{ url_for('excluir', solicitacao_id=s.id) }}">
+          <a href="{{ url_for('editar', livro_id=livro.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('excluir', livro_id=livro.id) }}">
             <button type="submit" class="perigo">Excluir</button>
           </form>
         </div>
@@ -53,13 +52,13 @@
       {% endfor %}
     </ul>
     {% else %}
-    <p class="vazio">Nenhum pedido ainda. Cadastre o primeiro acima.</p>
+    <p class="vazio">Nenhum livro ainda. Cadastre o primeiro acima.</p>
     {% endif %}
 
     <footer class="rodape">
       Projeto 0 · DevOps · UNIJORGE ·
       <a href="{{ url_for('healthz') }}">/healthz</a> ·
-      <a href="{{ url_for('api_solicitacoes') }}">API (JSON)</a>
+      <a href="{{ url_for('api_livros') }}">API (JSON)</a>
     </footer>
   </main>
 </body>
