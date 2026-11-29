@@ -55,6 +55,12 @@
     {% else %}
     <p class="vazio">Nenhum pedido ainda. Cadastre o primeiro acima.</p>
     {% endif %}
+
+    <footer class="rodape">
+      Projeto 0 · DevOps · UNIJORGE ·
+      <a href="{{ url_for('healthz') }}">/healthz</a> ·
+      <a href="{{ url_for('api_solicitacoes') }}">API (JSON)</a>
+    </footer>
   </main>
 </body>
 </html>
