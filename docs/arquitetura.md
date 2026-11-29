@@ -1,4 +1,4 @@
-# Arquitetura — Microcrédito Fácil
+# Arquitetura — Biblioteca Comunitária
 
 ![Diagrama de arquitetura](arquitetura.png)
 
@@ -10,7 +10,7 @@ flowchart LR
   Repo -->|todo push| Check[Actions: fmt -check e validate]
   Repo -->|pull request| Plan[Actions: fmt, validate e plan]
   Repo -->|merge na main + aprovação no Environment production| Apply[Actions: terraform apply]
-  Apply -->|API da Aiven| PG[(PostgreSQL na Aiven: equipe-N-pg / database microcredito)]
+  Apply -->|API da Aiven| PG[(PostgreSQL na Aiven: equipe-N-pg / database biblioteca)]
   Apply -->|lê e grava o state| State[(State remoto no GitLab)]
   Plan -->|lê o state| State
   Repo -->|push em app/| CI[Actions: flake8, pytest e deploy hook]

@@ -35,9 +35,9 @@ variable "service_name" {
 }
 
 variable "database_name" {
-  description = "Nome do database da aplicação (tema: pedidos de microcrédito)"
+  description = "Nome do database da aplicação (tema: acervo da biblioteca comunitária)"
   type        = string
-  default     = "microcredito"
+  default     = "biblioteca"
 }
 
 variable "db_username" {

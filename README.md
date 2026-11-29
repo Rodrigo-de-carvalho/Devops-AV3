@@ -1,10 +1,10 @@
-# Microcrédito Fácil — CRUD sobre PostgreSQL gerenciado (Aiven + Terraform)
+# Biblioteca Comunitária — CRUD sobre PostgreSQL gerenciado (Aiven + Terraform)
 
 Projeto 0 da disciplina **DevOps — Entrega e Integração Contínua** (UNIJORGE,
 2026.2), entregue na **AV3** por **Rodrigo de Carvalho Costa**.
 
-Aplicação web para cadastrar **pedidos de microcrédito de pequenos
-empreendedores**. O banco é um **PostgreSQL gerenciado na Aiven**, criado por
+Aplicação web para cadastrar o **acervo de livros de uma biblioteca
+comunitária**. O banco é um **PostgreSQL gerenciado na Aiven**, criado por
 **Terraform** e executado por um **pipeline no GitHub Actions**; a aplicação
 roda no **Render**. Tudo foi feito pelo navegador e em planos gratuitos.
 
@@ -18,18 +18,18 @@ roda no **Render**. Tudo foi feito pelo navegador e em planos gratuitos.
 
 ## O tema
 
-Entidade principal: **pedido de microcrédito** (tabela `solicitacoes`).
+Entidade principal: **livro** (tabela `livros`).
 
 | Campo | Tipo no banco | Tipo na tela | Regra |
 |---|---|---|---|
-| `solicitante` | `TEXT` | texto | obrigatório |
-| `atividade` (do negócio) | `TEXT` | texto | obrigatório |
-| `valor` pedido | `NUMERIC(10,2)` | número (R$) | maior que zero, até R$ 100.000,00 |
-| `data_pedido` | `DATE` | data | obrigatória e válida |
-| `status` (situação) | `TEXT` + `CHECK` | lista | em análise, aprovado, negado ou quitado |
+| `titulo` | `TEXT` | texto | obrigatório |
+| `autor` | `TEXT` | texto | obrigatório |
+| `ano_publicacao` | `INTEGER` | número | de 1450 até o ano atual |
+| `exemplares` | `INTEGER` | número | de 1 a 999 |
+| `situacao` | `TEXT` + `CHECK` | lista | disponível, emprestado, reservado ou em manutenção |
 
 Os cinco campos aparecem no banco, no formulário, na listagem, na API
-(`/api/solicitacoes`) e nos testes. A aplicação oferece as quatro operações:
+(`/api/livros`) e nos testes. A aplicação oferece as quatro operações:
 **criar, listar, editar e excluir**.
 
 ## O que há aqui
@@ -88,8 +88,8 @@ permite *Required reviewers* nos Environments.
    (aparece na página do projeto e em Settings → General).
 2. Em **Preferences → Access tokens → Add new token**, crie um token com o
    escopo `api`.
-3. O endereço do state fica assim:
-   `https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/microcredito`
+3. O endereço do state fica assim (o nome no final é livre):
+   `https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/<NOME_DO_STATE>`
 
 ### 4. Secrets e variáveis no GitHub
 Em **Settings → Secrets and variables → Actions**:
@@ -120,13 +120,13 @@ Em **Settings → Secrets and variables → Actions**:
 2. Na execução, clique em **Review deployments → production → Approve and
    deploy**.
 3. Confira o serviço `equipe-<número>-pg` no console da Aiven (status
-   *Running*), com o database `microcredito`.
+   *Running*), com o database `biblioteca`.
 
 ### 7. Publicar a aplicação no Render
 1. **New → Web Service**, conecte o repositório, **Language: Docker**,
    **Root Directory: `app`**, plano **Free**.
 2. Em **Environment**, crie `AIVEN_DB_URL` com a **Service URI** do console da
-   Aiven, trocando `defaultdb` por `microcredito` (mantenha `?sslmode=require`).
+   Aiven, trocando `defaultdb` por `biblioteca` (mantenha `?sslmode=require`).
 3. Em **Settings**: **Health Check Path** `/healthz` e **Auto-Deploy: Off**
    (quem faz o deploy é o pipeline).
 4. Copie o **Deploy Hook** para o secret `RENDER_DEPLOY_HOOK_URL` e a URL
@@ -169,7 +169,7 @@ inexistentes (404) e o `/healthz` com e sem banco (200 e 503).
 | `403 ServiceCreate: Creating free services to aws-... is not possible` | Plano gratuito só existe na DigitalOcean ou na UpCloud | Trocar `CLOUD_NAME` para `do-nyc` (ou outra `do-*`/`upcloud-*`) e rodar o Apply de novo |
 | "Already exists" no `apply` | State não foi guardado | Revisar o passo 3 |
 | O job de apply nunca começa | Aguardando aprovação | Abrir a execução e clicar em **Review deployments** |
-| O app responde 503 no `/healthz` | Banco desligado ou URI errada | Religar o serviço na Aiven; conferir a URI com `microcredito` e `sslmode=require` |
+| O app responde 503 no `/healthz` | Banco desligado ou URI errada | Religar o serviço na Aiven; conferir a URI com `biblioteca` e `sslmode=require` |
 
 ## Créditos
 
