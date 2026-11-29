@@ -3,15 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Editar item #{{ item.id }}</title>
+  <title>Editar pedido #{{ s.id }} — Microcrédito Fácil</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main>
-    <h1>Editar item #{{ item.id }}</h1>
-    <form method="post" action="{{ url_for('atualizar', item_id=item.id) }}" class="card">
-      <label>Título <input name="titulo" required maxlength="120" value="{{ item.titulo }}"></label>
-      <label>Descrição <textarea name="descricao" rows="3" maxlength="500">{{ item.descricao }}</textarea></label>
+    <h1>Editar pedido #{{ s.id }}</h1>
+    <form method="post" action="{{ url_for('atualizar', solicitacao_id=s.id) }}" class="card">
+      <label>Solicitante <input name="solicitante" required maxlength="120" value="{{ s.solicitante }}"></label>
+      <label>Atividade do negócio <input name="atividade" required maxlength="120" value="{{ s.atividade }}"></label>
+      <div class="linha">
+        <label>Valor pedido (R$) <input name="valor" type="number" required min="0.01" max="100000" step="0.01" value="{{ s.valor }}"></label>
+        <label>Data do pedido <input name="data_pedido" type="date" required value="{{ s.data_pedido.isoformat() }}"></label>
+        <label>Situação
+          <select name="status">
+            {% for chave, nome in status.items() %}
+            <option value="{{ chave }}" {% if chave == s.status %}selected{% endif %}>{{ nome }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
       <button type="submit">Salvar</button>
       <a href="{{ url_for('index') }}">Cancelar</a>
     </form>

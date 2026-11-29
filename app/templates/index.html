@@ -3,32 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Projeto 0 — CRUD com PostgreSQL na Aiven</title>
+  <title>Microcrédito Fácil — pedidos de microcrédito</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main>
-    <h1>Itens</h1>
-    <p class="sub">Aplicação de exemplo do Projeto 0. Dados guardados no PostgreSQL gerenciado da Aiven.</p>
+    <h1>Microcrédito Fácil</h1>
+    <p class="sub">Cadastro de pedidos de microcrédito de pequenos empreendedores.
+      Dados guardados no PostgreSQL gerenciado da Aiven.</p>
 
     <form method="post" action="{{ url_for('criar') }}" class="card">
-      <label>Título <input name="titulo" required maxlength="120"></label>
-      <label>Descrição <textarea name="descricao" rows="2" maxlength="500"></textarea></label>
-      <button type="submit">Adicionar</button>
+      <h2>Novo pedido</h2>
+      <label>Solicitante <input name="solicitante" required maxlength="120" placeholder="Nome de quem pede o crédito"></label>
+      <label>Atividade do negócio <input name="atividade" required maxlength="120" placeholder="Ex.: venda de acarajé"></label>
+      <div class="linha">
+        <label>Valor pedido (R$) <input name="valor" type="number" required min="0.01" max="100000" step="0.01" placeholder="1500,00"></label>
+        <label>Data do pedido <input name="data_pedido" type="date" required value="{{ hoje }}"></label>
+        <label>Situação
+          <select name="status">
+            {% for chave, nome in status.items() %}
+            <option value="{{ chave }}">{{ nome }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <button type="submit">Cadastrar pedido</button>
     </form>
 
-    {% if itens %}
+    {% if solicitacoes %}
+    <p class="resumo">{{ solicitacoes|length }} pedido(s) · total pedido:
+      <strong>{{ solicitacoes|sum(attribute='valor')|moeda }}</strong></p>
     <ul class="lista">
-      {% for item in itens %}
+      {% for s in solicitacoes %}
       <li class="card">
         <div>
-          <strong>{{ item.titulo }}</strong>
-          {% if item.descricao %}<p>{{ item.descricao }}</p>{% endif %}
-          <small>#{{ item.id }} · {{ item.criado_em.strftime('%d/%m/%Y %H:%M') }}</small>
+          <strong>{{ s.solicitante }}</strong>
+          <span class="selo {{ s.status }}">{{ status[s.status] }}</span>
+          <p>{{ s.atividade }}</p>
+          <p class="valor">{{ s.valor|moeda }}</p>
+          <small>#{{ s.id }} · pedido em {{ s.data_pedido|data_br }}</small>
         </div>
         <div class="acoes">
-          <a href="{{ url_for('editar', item_id=item.id) }}">Editar</a>
-          <form method="post" action="{{ url_for('excluir', item_id=item.id) }}">
+          <a href="{{ url_for('editar', solicitacao_id=s.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('excluir', solicitacao_id=s.id) }}">
             <button type="submit" class="perigo">Excluir</button>
           </form>
         </div>
@@ -36,7 +53,7 @@
       {% endfor %}
     </ul>
     {% else %}
-    <p class="vazio">Nenhum item ainda. Adicione o primeiro acima.</p>
+    <p class="vazio">Nenhum pedido ainda. Cadastre o primeiro acima.</p>
     {% endif %}
   </main>
 </body>

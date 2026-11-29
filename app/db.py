@@ -1,9 +1,23 @@
-"""Acesso ao PostgreSQL da Aiven. Toda a lógica de SQL fica aqui."""
+"""Acesso ao PostgreSQL da Aiven. Toda a lógica de SQL fica aqui.
+
+Tema: pedidos de microcrédito para pequenos empreendedores.
+Entidade principal: solicitacao (tabela "solicitacoes").
+"""
 
 import os
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
+
+# Situações possíveis de um pedido (valor gravado no banco -> texto mostrado na tela)
+STATUS = {
+    "em_analise": "Em análise",
+    "aprovado": "Aprovado",
+    "negado": "Negado",
+    "quitado": "Quitado",
+}
+
+COLUNAS = "id, solicitante, atividade, valor, data_pedido, status, criado_em"
 
 _schema_ready = False
 
@@ -25,11 +39,15 @@ def ensure_schema():
         with conn.cursor() as cur:
             cur.execute(
                 """
-                CREATE TABLE IF NOT EXISTS itens (
-                    id         SERIAL PRIMARY KEY,
-                    titulo     TEXT NOT NULL,
-                    descricao  TEXT NOT NULL DEFAULT '',
-                    criado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
+                CREATE TABLE IF NOT EXISTS solicitacoes (
+                    id           SERIAL PRIMARY KEY,
+                    solicitante  TEXT NOT NULL,
+                    atividade    TEXT NOT NULL,
+                    valor        NUMERIC(10, 2) NOT NULL CHECK (valor > 0),
+                    data_pedido  DATE NOT NULL,
+                    status       TEXT NOT NULL DEFAULT 'em_analise'
+                                 CHECK (status IN ('em_analise', 'aprovado', 'negado', 'quitado')),
+                    criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
                 );
                 """
             )
@@ -39,44 +57,53 @@ def ensure_schema():
 def listar():
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id, titulo, descricao, criado_em FROM itens ORDER BY id DESC;")
+            cur.execute(f"SELECT {COLUNAS} FROM solicitacoes ORDER BY data_pedido DESC, id DESC;")
             return cur.fetchall()
 
 
-def buscar(item_id):
+def buscar(solicitacao_id):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, titulo, descricao, criado_em FROM itens WHERE id = %s;",
-                (item_id,),
-            )
+            cur.execute(f"SELECT {COLUNAS} FROM solicitacoes WHERE id = %s;", (solicitacao_id,))
             return cur.fetchone()
 
 
-def criar(titulo, descricao):
+def criar(dados):
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "INSERT INTO itens (titulo, descricao) VALUES (%s, %s) RETURNING id;",
-                (titulo, descricao),
+                """
+                INSERT INTO solicitacoes (solicitante, atividade, valor, data_pedido, status)
+                VALUES (%(solicitante)s, %(atividade)s, %(valor)s, %(data_pedido)s, %(status)s)
+                RETURNING id;
+                """,
+                dados,
             )
             return cur.fetchone()["id"]
 
 
-def atualizar(item_id, titulo, descricao):
+def atualizar(solicitacao_id, dados):
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                "UPDATE itens SET titulo = %s, descricao = %s WHERE id = %s;",
-                (titulo, descricao, item_id),
+                """
+                UPDATE solicitacoes
+                   SET solicitante = %(solicitante)s,
+                       atividade = %(atividade)s,
+                       valor = %(valor)s,
+                       data_pedido = %(data_pedido)s,
+                       status = %(status)s
+                 WHERE id = %(id)s;
+                """,
+                {**dados, "id": solicitacao_id},
             )
             return cur.rowcount > 0
 
 
-def excluir(item_id):
+def excluir(solicitacao_id):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM itens WHERE id = %s;", (item_id,))
+            cur.execute("DELETE FROM solicitacoes WHERE id = %s;", (solicitacao_id,))
             return cur.rowcount > 0
 
 
