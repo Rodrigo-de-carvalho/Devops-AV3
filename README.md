@@ -1,11 +1,36 @@
-# Projeto 0 — CRUD sobre PostgreSQL gerenciado (Aiven + Terraform)
+# Microcrédito Fácil — CRUD sobre PostgreSQL gerenciado (Aiven + Terraform)
 
-Repositório-modelo da turma. A equipe usa este código como ponto de partida,
-adapta o tema e entrega até **04/12/2026**. O enunciado completo, a rubrica e
-o roteiro semanal estão no documento do projeto, fornecido pelo professor.
+Projeto 0 da disciplina **DevOps — Entrega e Integração Contínua** (UNIJORGE,
+2026.2), entregue na **AV3** por **Rodrigo de Carvalho Costa**.
 
-Tudo roda pelo navegador: você edita no GitHub e o Terraform roda no GitHub
-Actions. Nada é instalado no seu computador.
+Aplicação web para cadastrar **pedidos de microcrédito de pequenos
+empreendedores**. O banco é um **PostgreSQL gerenciado na Aiven**, criado por
+**Terraform** e executado por um **pipeline no GitHub Actions**; a aplicação
+roda no **Render**. Tudo foi feito pelo navegador e em planos gratuitos.
+
+- **Aplicação no ar:** _URL pública do Render (preenchida após o deploy)_
+- **Health check:** `<URL>/healthz` (200 com banco ativo, 503 sem conexão)
+- **Decisão de arquitetura:** [`docs/adr-001.md`](docs/adr-001.md)
+- **Arquitetura e caminho dos segredos:** [`docs/arquitetura.md`](docs/arquitetura.md)
+- **Checklist de entrega:** [`CHECKLIST.md`](CHECKLIST.md)
+
+![Diagrama de arquitetura](docs/arquitetura.png)
+
+## O tema
+
+Entidade principal: **pedido de microcrédito** (tabela `solicitacoes`).
+
+| Campo | Tipo no banco | Tipo na tela | Regra |
+|---|---|---|---|
+| `solicitante` | `TEXT` | texto | obrigatório |
+| `atividade` (do negócio) | `TEXT` | texto | obrigatório |
+| `valor` pedido | `NUMERIC(10,2)` | número (R$) | maior que zero, até R$ 100.000,00 |
+| `data_pedido` | `DATE` | data | obrigatória e válida |
+| `status` (situação) | `TEXT` + `CHECK` | lista | em análise, aprovado, negado ou quitado |
+
+Os cinco campos aparecem no banco, no formulário, na listagem, na API
+(`/api/solicitacoes`) e nos testes. A aplicação oferece as quatro operações:
+**criar, listar, editar e excluir**.
 
 ## O que há aqui
 
@@ -13,143 +38,140 @@ Actions. Nada é instalado no seu computador.
 .
 ├── terraform/                 # Infraestrutura na Aiven
 │   ├── main.tf                # provider, serviço PostgreSQL, database e usuário
-│   ├── variables.tf           # entradas (sem valores sensíveis)
-│   ├── outputs.tf             # saídas (a URI é sensível)
-│   └── backend.tf             # state remoto (veja a seção "State remoto")
+│   ├── variables.tf           # entradas, com validação (plano free-*, nome equipe-N-pg)
+│   ├── outputs.tf             # saídas (a URI é sensitive)
+│   └── backend.tf             # state remoto no GitLab (backend http)
 ├── app/                       # Aplicação Flask (CRUD) e testes
-│   ├── app.py  db.py          # rotas e acesso ao banco
+│   ├── app.py  db.py          # rotas, validação e acesso ao banco
 │   ├── templates/  static/
 │   ├── tests/test_app.py
 │   ├── Dockerfile  requirements.txt  .env.example
 ├── .github/workflows/
-│   ├── terraform-plan.yml     # pull request: fmt, validate, plan
+│   ├── terraform-check.yml    # todo push: fmt -check e validate
+│   ├── terraform-plan.yml     # todo pull request: fmt, validate e plan
 │   ├── terraform-apply.yml    # main: apply, só após aprovação
-│   ├── terraform-destroy.yml  # manual: remove tudo
-│   └── app-ci-cd.yml          # testes, deploy no Render, health check
+│   ├── terraform-destroy.yml  # manual: remove tudo (digitar DESTRUIR)
+│   └── app-ci-cd.yml          # lint, testes, deploy no Render e health check
 ├── docs/
-│   ├── adr-001.md             # modelo do ADR (a equipe preenche)
-│   └── arquitetura.md         # diagrama (a equipe revisa e completa)
-└── CHECKLIST.md               # critérios de aceite para marcar antes de entregar
+│   ├── adr-001.md             # por que PostgreSQL gerenciado na Aiven
+│   ├── arquitetura.md         # diagrama e caminho dos segredos
+│   └── arquitetura.png
+└── CHECKLIST.md               # critérios de aceite
 ```
 
-## Passo a passo
+## Como reproduzir (menos de 1 hora, só pelo navegador)
 
-### 1. Criar o repositório da equipe
-Na página do repositório-modelo, clique em **Use this template → Create a new
-repository**. Prefira repositório **público**: o *Required reviewers* dos
-Environments (passo 5) só funciona em repositório privado nos planos pagos, e
-repositórios públicos não têm limite de minutos do Actions.
+Contas necessárias, todas gratuitas e sem cartão: **GitHub**, **Aiven**,
+**GitLab** e **Render**.
 
-### 2. Aiven: conta, projeto e token
-1. Crie a conta em [aiven.io](https://aiven.io) e um **Project**. Anote o nome.
-2. Em **User information → Authentication tokens**, gere um **API token**.
-3. Descubra os valores exatos que o Terraform vai usar: na tela de criar
-   serviço PostgreSQL, anote o **nome do plano gratuito** e o **nome da
-   nuvem/região** (por exemplo `google-southamerica-east1`). Não confirme a
-   criação por lá; o Terraform fará isso.
+### 1. Repositório
+Faça um fork deste repositório ou crie um novo e envie estes arquivos. Use
+repositório **público**: em repositório privado do plano gratuito o GitHub não
+permite *Required reviewers* nos Environments.
 
-### 3. State remoto (GitLab, conta gratuita)
-O state do Terraform precisa sobreviver entre as execuções do pipeline. Sem
-isso, o segundo `apply` tenta recriar o banco e falha. Este modelo usa o
-estado gerenciado do GitLab (o professor pode indicar outro backend; nesse
-caso, só `terraform/backend.tf` e as variáveis `TF_HTTP_*` dos workflows mudam).
+### 2. Aiven: projeto, token e valores do plano
+1. Crie a conta em [aiven.io](https://aiven.io) e um **Project** (aqui:
+   `devops-av3`).
+2. Em **User information (ícone de pessoa) → Tokens → Generate token**, gere um
+   token de API. Copie na hora: ele só aparece uma vez.
+3. Valores usados pelo Terraform:
+   - plano gratuito: `free-1-1gb`;
+   - nuvem: uma região que aceita o plano gratuito, por exemplo
+     `aws-us-east-1` (lista em
+     `https://api.aiven.io/v1/service_types`, plano `free-1-1gb`).
+   Não crie o serviço pelo console: quem cria é o Terraform.
 
-1. Crie uma conta em [gitlab.com](https://gitlab.com) e um projeto vazio
+### 3. State remoto no GitLab
+1. Crie a conta em [gitlab.com](https://gitlab.com) e um projeto vazio
    (**New project → Create blank project**). Anote o **Project ID**
-   (Settings → General).
-2. Em **User settings → Access tokens**, crie um token com o escopo `api`.
-3. Monte o endereço do state (o último trecho é um nome livre, por exemplo
-   `equipe-01`):
-   `https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/equipe-01`
+   (aparece na página do projeto e em Settings → General).
+2. Em **Preferences → Access tokens → Add new token**, crie um token com o
+   escopo `api`.
+3. O endereço do state fica assim:
+   `https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/microcredito`
 
 ### 4. Secrets e variáveis no GitHub
 Em **Settings → Secrets and variables → Actions**:
 
-**Aba Secrets**
-
 | Secret | Valor |
 |---|---|
-| `AIVEN_API_TOKEN` | Token da Aiven (passo 2) |
-| `AIVEN_PROJECT` | Nome do projeto na Aiven |
-| `TF_STATE_ADDRESS` | Endereço do state (passo 3) |
-| `TF_STATE_USERNAME` | Seu usuário do GitLab |
-| `TF_STATE_PASSWORD` | O token do GitLab |
-| `RENDER_DEPLOY_HOOK_URL` | Deploy hook do Render (passo 7) |
+| `AIVEN_API_TOKEN` | token da Aiven (passo 2) |
+| `AIVEN_PROJECT` | nome do projeto na Aiven |
+| `TF_STATE_ADDRESS` | endereço do state (passo 3) |
+| `TF_STATE_USERNAME` | seu usuário do GitLab |
+| `TF_STATE_PASSWORD` | token do GitLab |
+| `RENDER_DEPLOY_HOOK_URL` | deploy hook do Render (passo 7) |
 | `APP_HEALTHCHECK_URL` | URL pública do app, sem barra no fim (passo 7) |
 
-**Aba Variables** (não são sensíveis)
-
-| Variable | Valor |
+| Variable (não sensível) | Valor |
 |---|---|
-| `PG_PLAN` | Nome do plano **gratuito** do PostgreSQL (passo 2) |
-| `CLOUD_NAME` | Nuvem/região (passo 2) |
-| `SERVICE_NAME` | `equipe-<número>-pg`, por exemplo `equipe-01-pg` |
+| `PG_PLAN` | `free-1-1gb` |
+| `CLOUD_NAME` | `aws-us-east-1` |
+| `SERVICE_NAME` | `equipe-<número>-pg` |
 
 ### 5. Environment com aprovação
-Em **Settings → Environments → New environment**, crie `production` e marque
-**Required reviewers** com pelo menos um colega. É isso que impede o `apply`
-de rodar sem aprovação.
+**Settings → Environments → New environment** `production` → marque
+**Required reviewers** e escolha quem aprova. Sem essa aprovação o `apply` e o
+`destroy` não começam.
 
 ### 6. Criar o banco
-1. Aba **Actions → Terraform - Apply (main, com aprovação) → Run workflow**.
-2. Aprove o job quando o GitHub pedir (botão **Review deployments**).
-3. Acompanhe o resultado e confira o serviço no console da Aiven. Esse é o
-   **checkpoint 1**: tire um print do console e guarde o link da execução.
+1. **Actions → Terraform - Apply (main, com aprovação) → Run workflow**.
+2. Na execução, clique em **Review deployments → production → Approve and
+   deploy**.
+3. Confira o serviço `equipe-<número>-pg` no console da Aiven (status
+   *Running*), com o database `microcredito`.
 
 ### 7. Publicar a aplicação no Render
-1. Crie conta em [render.com](https://render.com).
-2. **New → Web Service**, aponte para o repositório, **Language: Docker**,
-   **Root Directory: `app`**.
-3. Em **Environment**, crie `AIVEN_DB_URL`. Copie a URI do serviço no console
-   da Aiven (Overview → Service URI) e troque `defaultdb` por `appdb`
-   (o valor da variável `database_name`).
-4. Em **Settings**, informe **Health Check Path: `/healthz`** e desative o
-   **Auto-Deploy** (o deploy passa a ser feito pelo pipeline).
-5. Copie o **Deploy Hook** e cole no secret `RENDER_DEPLOY_HOOK_URL`; cole a
-   URL pública do serviço em `APP_HEALTHCHECK_URL`.
+1. **New → Web Service**, conecte o repositório, **Language: Docker**,
+   **Root Directory: `app`**, plano **Free**.
+2. Em **Environment**, crie `AIVEN_DB_URL` com a **Service URI** do console da
+   Aiven, trocando `defaultdb` por `microcredito` (mantenha `?sslmode=require`).
+3. Em **Settings**: **Health Check Path** `/healthz` e **Auto-Deploy: Off**
+   (quem faz o deploy é o pipeline).
+4. Copie o **Deploy Hook** para o secret `RENDER_DEPLOY_HOOK_URL` e a URL
+   pública para `APP_HEALTHCHECK_URL`.
 
 ### 8. Trabalhar com pull requests
-- Mudanças em `terraform/**`: abra um pull request. O workflow **Terraform -
-  Plan** roda `fmt`, `validate` e `plan`, e mostra o plano no resumo da
-  execução. Depois do merge na `main`, o **Apply** pede aprovação.
-- Mudanças em `app/**`: o workflow **App - Testes e deploy** sobe um PostgreSQL
-  de teste, roda lint e testes e, na `main`, faz o deploy e o health check.
+- Mudanças em `terraform/`: abra um pull request; o **Plan** mostra o que vai
+  mudar. Depois do merge, o **Apply** pede aprovação.
+- Mudanças em `app/`: o **App - Testes e deploy** sobe um PostgreSQL de teste,
+  roda flake8 e pytest e, na `main`, faz o deploy e o health check.
 
 ### 9. Destruir tudo (depois da nota)
-**Actions → Terraform - Destroy (manual) → Run workflow**, digite `DESTRUIR`
-e aprove. Teste isso antes da entrega para provar que funciona.
+**Actions → Terraform - Destroy (manual) → Run workflow**, digite `DESTRUIR` e
+aprove. Isso remove o serviço, o database e o usuário criados.
 
-## O que a equipe deve adaptar
+## Rodar os testes
 
-- **Tema da aplicação:** troque `titulo` e `descricao` pelos campos do seu tema
-  em `app/db.py` e nos templates, e atualize os testes.
-- **Nome do serviço** (`SERVICE_NAME`) e do database (`database_name`).
-- **`docs/adr-001.md`:** escreva a decisão e compare ao menos duas alternativas.
-- **`docs/arquitetura.md`:** revise o diagrama e acrescente o que sua equipe mudou.
-- **Este README:** ao final, ele deve permitir que outra equipe reproduza o
-  projeto em menos de 1 hora.
+Os testes são de integração e precisam de um PostgreSQL em `AIVEN_DB_URL`. No
+GitHub Actions isso é automático (serviço `postgres:16`). Eles cobrem o CRUD
+completo com os cinco campos, a validação de cada campo (400), os registros
+inexistentes (404) e o `/healthz` com e sem banco (200 e 503).
 
-## Observações importantes
+## Segurança e custo
 
-- **Usuário da aplicação:** no PostgreSQL 15 ou superior, um usuário novo não
-  pode criar tabelas no schema `public`. Por isso a aplicação conecta com o
-  usuário administrador do serviço (`avnadmin`), como na URI do passo 7. O
-  usuário criado pelo Terraform (`aiven_pg_user`) serve para praticar gestão de
-  acesso; conceder privilégios a ele é um desafio extra, que exige SQL
-  (`GRANT`) além do Terraform.
-- **Serviço gratuito desligado:** a Aiven pode desligar serviços gratuitos sem
-  uso. Se o banco sumir, ligue-o de novo no console e repita o teste.
-- **Segredo vazou?** Revogue o token na hora, gere outro e corrija o código.
-  Nunca commite `.env`, `*.tfvars` ou state.
+- Todos os serviços usam plano gratuito, sem cartão: Aiven `free-1-1gb`,
+  Render Free, GitLab Free e GitHub Free.
+- Nenhum segredo no código: tokens e senhas ficam nos Secrets do GitHub e no
+  Environment do Render. `.env`, `*.tfvars` e arquivos de state estão no
+  `.gitignore`. A variável `pg_plan` só aceita planos `free-*`.
+- **Segredo vazou?** Revogue o token na hora, gere outro e atualize o secret.
+- O serviço gratuito da Aiven **desliga por inatividade**: antes de apresentar,
+  confira o console e religue se preciso.
 
 ## Problemas comuns
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| A aba Actions não lista os workflows | Arquivos fora de `.github/workflows` ou repositório errado | Conferir o caminho e o repositório aberto |
-| Execução em "Queued" por muito tempo | Fila do GitHub ou limite de minutos de repositório privado | Aguardar alguns minutos; se persistir, usar repositório público |
-| `terraform init` falha no backend | Secret `TF_STATE_*` vazio ou token sem escopo `api` | Conferir o endereço, o usuário e o token do GitLab |
-| Erro de plano inválido | Nome do plano gratuito diferente | Copiar o nome exato do console para `PG_PLAN` |
+| `terraform init` falha no backend | Secret `TF_STATE_*` vazio ou token sem escopo `api` | Conferir endereço, usuário e token do GitLab |
+| Erro de validação em `pg_plan` | Plano diferente de `free-*` | Usar `free-1-1gb` |
+| Erro de plano ou região inválidos | Região sem o plano gratuito | Usar uma região da lista do plano `free-1-1gb` |
 | "Already exists" no `apply` | State não foi guardado | Revisar o passo 3 |
-| O job de apply nunca começa | Aguardando aprovação do Environment | Abrir a execução e clicar em **Review deployments** |
-| O app não conecta | URI incompleta ou com `defaultdb` | Usar a URI completa, com `appdb` e `sslmode=require` |
+| O job de apply nunca começa | Aguardando aprovação | Abrir a execução e clicar em **Review deployments** |
+| O app responde 503 no `/healthz` | Banco desligado ou URI errada | Religar o serviço na Aiven; conferir a URI com `microcredito` e `sslmode=require` |
+
+## Créditos
+
+Ponto de partida: repositório-modelo do Projeto 0, fornecido pelo professor
+Marcelo Neto Wanderley. Adaptação do tema, validações, testes, pipeline de
+checagem em todo push, ADR, diagrama e documentação: Rodrigo de Carvalho Costa.
