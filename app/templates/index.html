@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca Comunitária — acervo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Biblioteca Comunitária</h1>
+    <p class="sub">Cadastro do acervo de livros da biblioteca do bairro.
+      Dados guardados no PostgreSQL gerenciado da Aiven.</p>
+
+    <form method="post" action="{{ url_for('criar') }}" class="card">
+      <h2>Novo livro</h2>
+      <label>Título <input name="titulo" required maxlength="150" placeholder="Ex.: Capitães da Areia"></label>
+      <label>Autor <input name="autor" required maxlength="120" placeholder="Ex.: Jorge Amado"></label>
+      <div class="linha">
+        <label>Ano de publicação <input name="ano_publicacao" type="number" required min="1450" max="{{ ano_atual }}" step="1" placeholder="1937"></label>
+        <label>Exemplares <input name="exemplares" type="number" required min="1" max="999" step="1" value="1"></label>
+        <label>Situação
+          <select name="situacao">
+            {% for chave, nome in situacoes.items() %}
+            <option value="{{ chave }}">{{ nome }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <button type="submit">Cadastrar livro</button>
+    </form>
+
+    {% if livros %}
+    <p class="resumo">{{ livros|length }} título(s) · {{ livros|sum(attribute='exemplares') }} exemplar(es) no acervo</p>
+    <ul class="lista">
+      {% for livro in livros %}
+      <li class="card">
+        <div>
+          <strong>{{ livro.titulo }}</strong>
+          <span class="selo {{ livro.situacao }}">{{ situacoes[livro.situacao] }}</span>
+          <p>{{ livro.autor }} · {{ livro.ano_publicacao }}</p>
+          <p class="valor">{{ livro.exemplares }} exemplar(es)</p>
+          <small>#{{ livro.id }}</small>
+        </div>
+        <div class="acoes">
+          <a href="{{ url_for('editar', livro_id=livro.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('excluir', livro_id=livro.id) }}">
+            <button type="submit" class="perigo">Excluir</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vazio">Nenhum livro ainda. Cadastre o primeiro acima.</p>
+    {% endif %}
+
+    <footer class="rodape">
+      Projeto 0 · DevOps · UNIJORGE ·
+      <a href="{{ url_for('healthz') }}">/healthz</a> ·
+      <a href="{{ url_for('api_livros') }}">API (JSON)</a>
+    </footer>
+  </main>
+</body>
+</html>

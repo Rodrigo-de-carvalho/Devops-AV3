@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar livro #{{ livro.id }} — Biblioteca Comunitária</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Editar livro #{{ livro.id }}</h1>
+    <form method="post" action="{{ url_for('atualizar', livro_id=livro.id) }}" class="card">
+      <label>Título <input name="titulo" required maxlength="150" value="{{ livro.titulo }}"></label>
+      <label>Autor <input name="autor" required maxlength="120" value="{{ livro.autor }}"></label>
+      <div class="linha">
+        <label>Ano de publicação <input name="ano_publicacao" type="number" required min="1450" max="{{ ano_atual }}" step="1" value="{{ livro.ano_publicacao }}"></label>
+        <label>Exemplares <input name="exemplares" type="number" required min="1" max="999" step="1" value="{{ livro.exemplares }}"></label>
+        <label>Situação
+          <select name="situacao">
+            {% for chave, nome in situacoes.items() %}
+            <option value="{{ chave }}" {% if chave == livro.situacao %}selected{% endif %}>{{ nome }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <button type="submit">Salvar</button>
+      <a href="{{ url_for('index') }}">Cancelar</a>
+    </form>
+  </main>
+</body>
+</html>
