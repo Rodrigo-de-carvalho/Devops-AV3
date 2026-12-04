@@ -58,7 +58,7 @@ Os cinco campos aparecem no banco, no formulário, na listagem, na API
 │   ├── adr-001.md             # por que PostgreSQL gerenciado na Aiven
 │   ├── arquitetura.md         # diagrama e caminho dos segredos
 │   ├── arquitetura.png
-│   └── relatorio-commits.md   # commits e execuções do pipeline
+│   └── relatorio-commits.md   # commits por integrante
 └── CHECKLIST.md               # critérios de aceite
 ```
 
@@ -177,5 +177,5 @@ inexistentes (404) e o `/healthz` com e sem banco (200 e 503).
 ## Créditos
 
 Ponto de partida: repositório-modelo do Projeto 0, fornecido pelo professor
-Marcelo Neto Wanderley. Adaptação do tema, validações, testes, pipeline de
-checagem em todo push, ADR, diagrama e documentação: Rodrigo de Carvalho Costa.
+Marcelo Neto Wanderley. Projeto desenvolvido em equipe pelos quatro integrantes
+citados no início; veja o relatório de commits.
