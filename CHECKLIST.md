@@ -2,6 +2,8 @@
 
 Marque cada item só depois de verificar. Cole o link da evidência ao lado.
 
+> As execuções de *Apply* e *Destroy* citadas abaixo são anteriores à reorganização do histórico, em 02/12/2026.
+
 ## Infraestrutura
 - [x] `terraform apply` a partir de um repositório limpo cria banco, database e usuário — [Apply #3](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46300505368)
 - [x] Nenhum valor fixo (token, senha, nome de projeto) nos arquivos `.tf` — [`terraform/`](terraform/) (tudo vem de `TF_VAR_*`)
@@ -9,9 +11,9 @@ Marque cada item só depois de verificar. Cole o link da evidência ao lado.
 - [x] `terraform destroy` remove tudo o que foi criado — [Destroy #1](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46304792886), seguido do [Apply #6](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46316824435) que recriou tudo
 
 ## Pipeline
-- [x] Todo pull request roda `fmt -check`, `validate` e `plan` — [Plan do PR #1](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46303608525)
+- [x] Todo pull request roda `fmt -check`, `validate` e `plan` — [Plan do PR #2](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/47249757727)
 - [x] O `apply` só roda na `main` e só depois da aprovação de um revisor — Environment `production` com *Required reviewers* ([Apply #4](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46302156314))
-- [x] O state persiste: duas execuções seguidas do `apply` não dão erro nem recriam o banco — [Apply #4](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46302156314) e o plan do PR #1 (só outputs novos)
+- [x] O state persiste: duas execuções seguidas do `apply` não dão erro nem recriam o banco — [Apply #4](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46302156314); o [Plan do PR #2](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/47249757727) mostra *No changes*
 
 ## Aplicação
 - [x] A URL pública abre e permite criar, listar, editar e excluir — <https://biblioteca-comunitaria-gz1i.onrender.com>
