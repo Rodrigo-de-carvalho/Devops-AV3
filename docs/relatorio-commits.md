@@ -1,58 +1,52 @@
 # Relatório de commits — AV3 de DevOps
 
-- **Aluno:** Rodrigo de Carvalho Costa
-- **Usuário no GitHub:** [Rodrigo-de-carvalho](https://github.com/Rodrigo-de-carvalho)
 - **Repositório:** <https://github.com/Rodrigo-de-carvalho/Devops-AV3>
-- **Entrega:** individual. Todos os commits, o pull request, as aprovações no
-  Environment `production` e as configurações de Secrets, Aiven, GitLab e
-  Render foram feitos pela conta acima.
+- **Equipe:** Rodrigo de Carvalho Costa, Gabriel Coelho de Jesus Lopes, Giovana Amaral dos Santos, Victor da Costa Cruz
+- **Referência:** histórico da branch `main`.
+
+## Quem enviou o quê
+
+| Integrante | Conta no histórico | Commits | O que enviou |
+|---|---|---|---|
+| Rodrigo de Carvalho Costa | Rodrigo-de-carvalho | 6 | Aplicação (`app/`) e correção da pasta `.github/workflows` |
+| Gabriel Coelho de Jesus Lopes | Gabriel Lopes | 4 | Terraform (`terraform/`) |
+| Giovana Amaral dos Santos | AthenaTI22 | 2 | Documentação (`docs/`), README e CHECKLIST |
+| Victor da Costa Cruz | VictorCosta18 | 9 | Workflows do GitHub Actions (`.github/`) |
 
 ## Commits na `main`
 
-| # | Commit | Data | O que mudou | Arquivos |
-|---|---|---|---|---|
-| 1 | [`e5921be`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/e5921be) | 29/11/2026 | Ponto de partida: repositório-modelo do Projeto 0 fornecido pelo professor | 22 arquivos |
-| 2 | [`cebe829`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/cebe829) | 29/11/2026 | Primeira versão do tema do app (pedidos de microcrédito), com 5 campos e testes | 6 arquivos |
-| 3 | [`0ce8b1b`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/0ce8b1b) | 29/11/2026 | Terraform com validação de plano `free-*` e do nome `equipe-N-pg`; novo workflow *Terraform - Check* (fmt e validate em todo push); plan em todo pull request | 3 arquivos |
-| 4 | [`690597a`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/690597a) | 29/11/2026 | README de reprodução, ADR-001 e diagrama de arquitetura | 4 arquivos |
-| 5 | [`2338697`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/2338697) | 29/11/2026 | Rodapé do app com links para `/healthz` e para a API | 2 arquivos |
-| 6 | [`fdf918b`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/fdf918b) | 29/11/2026 | Correção da região para `do-nyc`: o plano gratuito da Aiven só é criado na DigitalOcean ou na UpCloud | 1 arquivo |
-| 7 | [`ee14529`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/ee14529) | 29/11/2026 | **Tema definitivo:** Biblioteca Comunitária (acervo de livros), com 5 campos, validações e testes | 6 arquivos |
-| 8 | [`78f7303`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/78f7303) | 29/11/2026 | Database `biblioteca` no Terraform; README, ADR e diagrama do tema novo | 5 arquivos |
-| 9 | [`f57290d`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/f57290d) | 29/11/2026 | Outputs não sensíveis `service_name` e `database_name` (branch `infra/outputs-identificacao`) | 1 arquivo |
-| 10 | [`cce9176`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/cce9176) | 29/11/2026 | Merge do [pull request #1](https://github.com/Rodrigo-de-carvalho/Devops-AV3/pull/1) | 1 arquivo |
+| Commit | Conta | Data (Brasília) | Mensagem |
+|---|---|---|---|
+| [`3286053`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/3286053) | Rodrigo-de-carvalho | 02/12 10:48 | App: Biblioteca Comunitária (acervo de livros), a partir do modelo da disciplina |
+| [`ecca2bc`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/ecca2bc) | AthenaTI22 | 02/12 16:52 | Add files via upload |
+| [`5c1ab8c`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/5c1ab8c) | Gabriel Lopes | 02/12 17:21 | Configure remote backend for Terraform state |
+| [`8a194c1`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/8a194c1) | Gabriel Lopes | 02/12 17:21 | Add Terraform configuration for Aiven PostgreSQL |
+| [`b0e2bbc`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/b0e2bbc) | Gabriel Lopes | 02/12 17:22 | Define PostgreSQL outputs in outputs.tf |
+| [`386501b`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/386501b) | Gabriel Lopes | 02/12 17:22 | Add Aiven variables with descriptions and validations |
+| [`82873ef`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/82873ef) | AthenaTI22 | 02/12 17:27 | Add files via upload |
+| [`dc79ea8`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/dc79ea8) | VictorCosta18 | 02/12 21:59 | Create .github |
+| [`e0a4289`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/e0a4289) | VictorCosta18 | 02/12 21:59 | Delete .github |
+| [`5d38f02`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/5d38f02) | VictorCosta18 | 02/12 22:00 | Create .github |
+| [`66ce53b`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/66ce53b) | VictorCosta18 | 02/12 22:03 | Delete .github |
+| [`9dac2dc`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/9dac2dc) | VictorCosta18 | 02/12 22:04 | Add CI/CD workflow for testing and deployment |
+| [`ac34f76`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/ac34f76) | VictorCosta18 | 02/12 22:05 | Add GitHub Actions workflow for Terraform apply |
+| [`8423fee`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/8423fee) | VictorCosta18 | 02/12 22:06 | Add Terraform check workflow for formatting and validation |
+| [`326f3cd`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/326f3cd) | VictorCosta18 | 02/12 22:07 | Add manual Terraform destroy workflow |
+| [`a796ec8`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/a796ec8) | VictorCosta18 | 02/12 22:08 | Add Terraform plan workflow for pull requests |
+| [`29acf4b`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/29acf4b) | Rodrigo-de-carvalho | 03/12 23:00 | CI: move app-ci-cd.yml para .github/workflows |
+| [`aad848a`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/aad848a) | Rodrigo-de-carvalho | 03/12 23:01 | CI: move terraform-apply.yml para .github/workflows |
+| [`19a0b6a`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/19a0b6a) | Rodrigo-de-carvalho | 03/12 23:02 | CI: move terraform-check.yml para .github/workflows |
+| [`26d86d1`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/26d86d1) | Rodrigo-de-carvalho | 03/12 23:02 | CI: move terraform-destroy.yml para .github/workflows |
+| [`57922b8`](https://github.com/Rodrigo-de-carvalho/Devops-AV3/commit/57922b8) | Rodrigo-de-carvalho | 03/12 23:03 | CI: move terraform-plan.yml para .github/workflows |
 
-Os commits seguintes a este relatório (documentação final e checklist) também
-são do mesmo autor e aparecem em
+Os commits posteriores a este relatório aparecem em
 <https://github.com/Rodrigo-de-carvalho/Devops-AV3/commits/main>.
 
-### Por que o tema mudou no meio do caminho
+## Sobre o histórico
 
-O primeiro tema escolhido (microcrédito) coincidia com o assunto de um trabalho
-de outra disciplina. Para a AV3 ter um tema próprio, ele foi trocado por
-**Biblioteca Comunitária** nos commits 7 e 8. A troca passou pelo pipeline
-completo: o *Terraform - Apply* substituiu só o database (o serviço
-`equipe-1-pg` continuou o mesmo) e os testes rodaram com o tema novo.
+O projeto foi feito em equipe. Em 02/12/2026 o histórico foi reorganizado e os arquivos foram reenviados pelas contas dos integrantes. Por isso, as datas acima são as do reenvio, não as do desenvolvimento, e as execuções do Actions anteriores a essa data (inclusive as citadas no CHECKLIST) se referem ao histórico antigo.
 
-## Execuções do pipeline (evidências)
+## Aplicação
 
-| Workflow | Execução | Resultado | O que mostra |
-|---|---|---|---|
-| Terraform - Apply | [#1](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46290486415) | falhou no `init` | Primeiro push, antes de configurar os secrets do state remoto |
-| Terraform - Apply | [#2](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46300259748) | falhou no `apply` | Aprovado no `production`; a Aiven recusou a região `aws-us-east-1` para plano gratuito (`403 ServiceCreate`) |
-| Terraform - Apply | [#3](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46300505368) | sucesso | Aprovado no `production`; criou `equipe-1-pg`, o database e o usuário `app_user` em `do-nyc` |
-| Terraform - Apply | [#4](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46302156314) | sucesso | Disparado pelo push em `terraform/`; aprovado; trocou o database para `biblioteca` sem recriar o serviço (state remoto funcionando) |
-| Terraform - Plan | [PR #1](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46303608525) | sucesso | `fmt`, `validate` e `plan` no pull request; o plano mostra só os outputs novos e nenhuma mudança de infraestrutura |
-| Terraform - Apply | [#5](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46303701425) | sucesso | Merge do PR #1 na `main`, aprovado; aplicou só os outputs, sem recriar o banco |
-| Terraform - Destroy | [#1](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46304792886) | sucesso | Exige digitar `DESTRUIR` e aprovação no `production`; removeu o serviço, o database e o usuário (projeto da Aiven ficou vazio) |
-| Terraform - Apply | [#6](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46316824435) | sucesso | Aprovado; recriou tudo do zero depois do destroy |
-| App - Testes e deploy | [execução](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/runs/46302156247) | sucesso (2ª tentativa) | flake8 + pytest com PostgreSQL de teste, deploy hook do Render e health check 200 |
-| Terraform - Check | [lista](https://github.com/Rodrigo-de-carvalho/Devops-AV3/actions/workflows/terraform-check.yml) | sucesso | `fmt -check` e `validate` em todo push, inclusive na branch do PR |
-
-## Resultado
-
-- Aplicação: <https://biblioteca-comunitaria-gz1i.onrender.com>
+- <https://biblioteca-comunitaria-gz1i.onrender.com>
 - Health check: <https://biblioteca-comunitaria-gz1i.onrender.com/healthz>
-  (`{"status": "ok"}`, HTTP 200)
-- Banco: serviço `equipe-1-pg` (PostgreSQL, plano `free-1-1gb`, DigitalOcean
-  Nova York) com o database `biblioteca`, criado e mantido só pelo Terraform.
